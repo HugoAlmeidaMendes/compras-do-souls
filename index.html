@@ -160,13 +160,9 @@
       height: 100%;
       object-fit: cover;
       z-index: -2;
-      opacity: 0;
+      opacity: 0.55;
       transition: opacity 1s ease;
       pointer-events: none;
-    }
-
-    body.nox-mode #bgVideo {
-      opacity: 0.6;
     }
 
     #bgCanvas {
@@ -1128,7 +1124,11 @@ window.toggleMode = function() {
   document.getElementById('siteSubtitle').innerText = isNox ? "O Vazio se espalha - Abismo te observa" : "Entre na Lenda - Souls of Gods";
   modeIcon.className = isNox ? 'fas fa-moon' : 'fas fa-sun';
   
-  if(video) { if(isNox) { video.loop=true; video.play().catch(e=>{}); } else video.pause(); }
+  if(video) {
+    video.loop = true;
+    video.muted = true;
+    video.play().catch(() => {});
+  }
   if(audioLuz && audioAbismo) {
     if(isNox) { audioLuz.pause(); if(audioPlaying) audioAbismo.play().catch(e=>{}); }
     else { audioAbismo.pause(); if(audioPlaying) audioLuz.play().catch(e=>{}); }
@@ -1192,6 +1192,14 @@ document.addEventListener('DOMContentLoaded', () => {
   audioLuz = document.getElementById('audioLuz'); audioAbismo = document.getElementById('audioAbismo');
   if(audioLuz) audioLuz.volume = 0.25; if(audioAbismo) audioAbismo.volume = 0.25;
   
+  const bgVideo = document.getElementById('bgVideo');
+  if (bgVideo) {
+    bgVideo.loop = true;
+    bgVideo.muted = true;
+    bgVideo.playsInline = true;
+    bgVideo.play().catch(() => {});
+  }
+
   initParticles(); 
   animateParticles();
   
@@ -1215,7 +1223,12 @@ document.addEventListener('DOMContentLoaded', () => {
   window.changePage('hub');
   
   // Inicia áudio após primeira interação
-  document.body.addEventListener('click', () => { 
+  document.body.addEventListener('click', () => {
+    const bgVideo = document.getElementById('bgVideo');
+    if (bgVideo) {
+      bgVideo.play().catch(() => {});
+    }
+
     if(audioPlaying) { 
       const isNox = document.body.classList.contains('nox-mode'); 
       if(isNox && audioAbismo) audioAbismo.play().catch(()=>{}); 
