@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Reino de Dux - Entre a Luz e o Abismo</title>
+  <link rel="icon" type="image/jpeg" href="souls of god logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold-primary: #e6b84e;
+      --gold-dark: #b8922e;
+      --gold-light: #f5de9c;
+      --bronze: #cd7f32;
+      --silver: #c0c0c0;
+      --bg-color: #0a0705;
+      --text-color: #f0e6d0;
+      --text-muted: #b8a99a;
+      --border-glow: rgba(230, 184, 78, 0.2);
+      --card-bg: rgba(20, 15, 10, 0.7);
+      --header-bg: rgba(10, 7, 5, 0.85);
+      --sculk-glow: #00fbff;
+      --sculk-dark: #0a3a42;
+      --abyss-purple: #9b59b6;
+      
+      /* Cores dos distritos - Modo Lux */
+      --floralis-color: #2ecc71;
+      --nerith-color: #3498db;
+      --anima-color: #e74c3c;
+      --lamirage-color: #e67e22;
+      --alexandria-color: #7f8c8d;
+    }
+
+    body.nox-mode {
+      --gold-primary: #00fbff;
+      --gold-dark: #00a3cc;
+      --gold-light: #66ffff;
+      --bg-color: #05080a;
+      --text-color: #b8e6e6;
+      --text-muted: #8cb3b3;
+      --border-glow: rgba(0, 251, 255, 0.3);
+      --card-bg: rgba(5, 20, 25, 0.8);
+      --header-bg: rgba(5, 15, 18, 0.9);
+      
+      /* Cores dos distritos - Modo Nox (corrompidas) */
+      --floralis-color: #1a6b39;
+      --nerith-color: #1a5276;
+      --anima-color: #962d22;
+      --lamirage-color: #a04000;
+      --alexandria-color: #2c3e50;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background 0.5s ease, color 0.3s ease;
+    }
+
+    /*EFEITO GLITCH */
+    @keyframes glitch-view {
+      0% { opacity: 1; transform: translate(0); filter: blur(0px); }
+      10% { opacity: 0.85; transform: translate(-4px, 2px); filter: blur(1px); }
+      20% { opacity: 0.9; transform: translate(3px, -3px); filter: blur(0px); }
+      30% { opacity: 0.8; transform: translate(-2px, 1px); filter: blur(1px); }
+      40% { opacity: 0.95; transform: translate(5px, -1px); filter: blur(0px); }
+      50% { opacity: 0.85; transform: translate(-3px, 3px); filter: blur(1px); }
+      60% { opacity: 0.9; transform: translate(2px, -2px); filter: blur(0px); }
+      70% { opacity: 0.8; transform: translate(-1px, 1px); filter: blur(1px); }
+      100% { opacity: 1; transform: translate(0); filter: blur(0px); }
+    }
+
+    @keyframes glitch-flicker {
+      0%, 100% { opacity: 1; }
+      25% { opacity: 0.7; }
+      50% { opacity: 0.9; }
+      75% { opacity: 0.6; }
+    }
+
+    body.glitch-active {
+      animation: glitch-view 0.4s ease-in-out;
+    }
+
+    body.glitch-active .main-container {
+      animation: glitch-flicker 0.4s ease;
+    }
+
+    /* TIPOGRAFIA DINÂMICA*/
+    h1, h2, h3, .vip-title, .hub-card h2, .lore-chapter h3 {
+      transition: text-shadow 0.3s ease, letter-spacing 0.3s ease;
+    }
+
+    body:not(.nox-mode) h1, body:not(.nox-mode) h2, body:not(.nox-mode) h3,
+    body:not(.nox-mode) .hub-card h2 {
+      text-shadow: 0 0 5px rgba(230, 184, 78, 0.5), 0 0 10px rgba(230, 184, 78, 0.3);
+    }
+
+    body.nox-mode h1, body.nox-mode h2, body.nox-mode h3,
+    body.nox-mode .hub-card h2 {
+      text-shadow: 0 0 5px var(--sculk-glow), 0 0 15px var(--sculk-glow), 0 0 25px rgba(0, 251, 255, 0.3);
+      letter-spacing: 1px;
+    }
+
+    /* Efeito de distorção no modo Nox */
+    body.nox-mode .nox-distort {
+      animation: textDistort 4s infinite ease-in-out;
+    }
+
+    @keyframes textDistort {
+      0%, 100% { transform: skew(0deg); opacity: 1; text-shadow: 0 0 5px var(--sculk-glow); }
+      96% { transform: skew(0deg); opacity: 1; }
+      97% { transform: skew(1.5deg); opacity: 0.9; text-shadow: 0 0 15px var(--sculk-glow); }
+      98% { transform: skew(-1.5deg); opacity: 0.95; }
+      99% { transform: skew(0.5deg); opacity: 0.9; }
+    }
+
+    /* PRELOADER */
+    #preloader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s ease;
+    }
+    .loader-circle {
+      width: 60px;
+      height: 60px;
+      border: 3px solid transparent;
+      border-top-color: var(--gold-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* FUNDO  */
+    #bgVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      opacity: 0;
+      transition: opacity 1s ease;
+      pointer-events: none;
+    }
+
+    body.nox-mode #bgVideo {
+      opacity: 0.6;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+    }
+
+    /* MENU LATERAL */
+    .sidebar-menu {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 280px;
+      background: rgba(5, 5, 8, 0.95);
+      backdrop-filter: blur(15px);
+      border-right: 1px solid var(--border-glow);
+      z-index: 1001;
+      transform: translateX(-100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 100px 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .sidebar-menu.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-menu .nav-link-side {
+      padding: 0.8rem 1.2rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .sidebar-menu .nav-link-side:hover,
+    .sidebar-menu .nav-link-side.active {
+      color: var(--gold-primary);
+      background: rgba(230, 184, 78, 0.15);
+      transform: translateX(5px);
+    }
+
+    .cart-icon-side {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      transition: all 0.3s;
+    }
+
+    .cart-icon-side:hover {
+      background: rgba(230, 184, 78, 0.15);
+      color: var(--gold-primary);
+    }
+
+    .menu-toggle {
+      position: fixed;
+      left: 20px;
+      top: 100px;
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1002;
+      transition: all 0.3s;
+      font-size: 1.3rem;
+    }
+
+    .menu-toggle:hover {
+      background: var(--gold-primary);
+      color: #1a1205;
+      transform: scale(1.05);
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /*HEADER */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 999;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 0.8rem 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .header-content { flex-direction: column; }
+      .sidebar-menu { width: 260px; }
+      .menu-toggle { top: 90px; }
+      .logo-area { margin-left: 50px; }
+      .nav-links { display: none; }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle { display: none; }
+      .logo-area { margin-left: 0; }
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid var(--gold-primary);
+      box-shadow: 0 0 15px rgba(230, 184, 78, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .logo-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      color: var(--gold-primary);
+      transition: color 0.3s ease;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-link {
+      padding: 0.6rem 1.2rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--gold-primary);
+      background: rgba(230, 184, 78, 0.1);
+    }
+
+    .cart-icon {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.5rem 1rem;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .cart-icon:hover {
+      background: rgba(230, 184, 78, 0.15);
+    }
+
+    .cart-count {
+      background: var(--gold-primary);
+      color: #1a1205;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+
+    /* MAIN  */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 100px 2rem 4rem;
+      min-height: 100vh;
+    }
+
+    .hub-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+    }
+
+    .hub-card {
+      text-align: center;
+      max-width: 800px;
+      padding: 3rem;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-glow);
+      border-radius: 30px;
+      animation: fadeInUp 1s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hub-card h2 {
+      font-family: 'Uncial Antiqua', cursive;
+      font-size: 3rem;
+      color: var(--gold-primary);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .hub-card h2 { font-size: 2rem; }
+      .hub-card { padding: 1.5rem; }
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 0.8rem 2rem;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+      color: #1a1205;
+      box-shadow: 0 4px 15px rgba(230, 184, 78, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(230, 184, 78, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(230, 184, 78, 0.1);
+      transform: translateY(-3px);
+    }
+
+    /* SHOP */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .shop-grid { grid-template-columns: 1fr; }
+    }
+
+    .vip-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Cards VIP com efeitos místicos */
+    .vip-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 1.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 95%, 95% 100%, 0% 100%);
+    }
+
+    .vip-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--gold-primary);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    body.nox-mode .vip-card:hover {
+      box-shadow: 0 0 25px rgba(0, 251, 255, 0.3);
+      animation: cardPulse 0.5s ease;
+    }
+
+    @keyframes cardPulse {
+      0%, 100% { box-shadow: 0 0 25px rgba(0, 251, 255, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(0, 251, 255, 0.6); }
+    }
+
+    body.nox-mode .vip-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 251, 255, 0.1), transparent);
+      transition: left 0.5s;
+      pointer-events: none;
+    }
+
+    body.nox-mode .vip-card:hover::after {
+      left: 100%;
+    }
+
+    .vip-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold-primary), transparent);
+    }
+
+    .vip-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .vip-price {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--gold-primary);
+      margin: 1rem 0;
+    }
+
+    .vip-price small {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .vip-perks {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .vip-perks li {
+      padding: 0.3rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .vip-perks li i {
+      color: var(--gold-primary);
+      font-size: 0.8rem;
+    }
+
+    /*  SIDEBAR WIDGETS */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-widget {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    body.nox-mode .sidebar-widget {
+      border-color: var(--sculk-glow);
+      box-shadow: 0 0 10px rgba(0, 251, 255, 0.1);
+    }
+
+    .sidebar-widget h3 {
+      font-family: 'Cinzel', serif;
+      margin-bottom: 1rem;
+      color: var(--gold-primary);
+    }
+
+    .deity-list, .districts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .deity-tag, .district-tag {
+      padding: 0.3rem 0.8rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .deity-tag:hover, .district-tag:hover {
+      background: rgba(230, 184, 78, 0.2);
+      color: var(--gold-primary);
+    }
+
+    .cart-items {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cart-total {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--gold-primary);
+      font-weight: bold;
+    }
+
+    /*  MODAL  */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: linear-gradient(145deg, #1a1510, #0f0c08);
+      border: 1px solid var(--gold-primary);
+      border-radius: 25px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-glow);
+      border-radius: 10px;
+      color: white;
+      font-family: inherit;
+    }
+
+    /* LORE E DISTRITOS */
+    .lore-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .lore-chapter, .district-card {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(5px);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: all 0.4s ease;
+    }
+
+    /* Cards dos Distritos com gradientes dinâmicos */
+    .district-card {
+      border: 1px solid var(--border-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .district-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .district-card:hover::before {
+      opacity: 0.2;
+    }
+
+    /* Grade específicos por distrito */
+    .district-floralis { border-left: 4px solid var(--floralis-color); }
+    .district-floralis::before { background: radial-gradient(circle at 30% 20%, var(--floralis-color), transparent); }
+    
+    .district-nerith { border-left: 4px solid var(--nerith-color); }
+    .district-nerith::before { background: radial-gradient(circle at 70% 80%, var(--nerith-color), transparent); }
+    
+    .district-anima { border-left: 4px solid var(--anima-color); }
+    .district-anima::before { background: radial-gradient(circle at 50% 50%, var(--anima-color), transparent); }
+    
+    .district-lamirage { border-left: 4px solid var(--lamirage-color); }
+    .district-lamirage::before { background: radial-gradient(circle at 20% 60%, var(--lamirage-color), transparent); }
+    
+    .district-alexandria { border-left: 4px solid var(--alexandria-color); }
+    .district-alexandria::before { background: radial-gradient(circle at 80% 30%, var(--alexandria-color), transparent); }
+
+    body.nox-mode .district-card {
+      border-left-width: 4px;
+      box-shadow: 0 0 15px rgba(0, 251, 255, 0.1);
+    }
+
+    .lore-chapter h3, .district-card h3 {
+      color: var(--gold-primary);
+      margin-bottom: 1rem;
+    }
+
+    .dialogue {
+      margin: 1rem 0;
+      padding-left: 1.5rem;
+      border-left: 3px solid var(--gold-primary);
+      font-style: italic;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border-glow);
+      margin-top: 3rem;
+      color: var(--text-muted);
+    }
+
+    /* ========== BOTÃO DE TROCA DE REINO 3D ========== */
+    .mode-toggle {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(230, 184, 78, 0.9), rgba(184, 146, 46, 0.8));
+      backdrop-filter: blur(5px);
+      border: 2px solid var(--gold-light);
+      color: #1a1205;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      box-shadow: 0 0 20px rgba(230, 184, 78, 0.5);
+      transform-style: preserve-3d;
+    }
+
+    .mode-toggle:hover {
+      transform: rotateY(180deg) scale(1.1);
+      box-shadow: 0 0 30px rgba(230, 184, 78, 0.8);
+    }
+
+    body.nox-mode .mode-toggle {
+      background: radial-gradient(circle at 30% 30%, #00fbff, #00a3cc);
+      border-color: var(--sculk-glow);
+      box-shadow: 0 0 20px rgba(0, 251, 255, 0.5);
+      color: #0a1c24;
+    }
+
+    body.nox-mode .mode-toggle:hover {
+      transform: rotateY(180deg) scale(1.1);
+      box-shadow: 0 0 30px rgba(0, 251, 255, 0.8);
+    }
+
+    .mode-toggle i {
+      transition: transform 0.6s;
+    }
+
+    .mode-toggle:hover i {
+      transform: scale(1.2);
+    }
+
+    /* ========== ÁUDIO TOGGLE ========== */
+    .audio-toggle {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+
+    .audio-toggle:hover {
+      transform: scale(1.1);
+      background: var(--gold-primary);
+      color: #1a1205;
+    }
+
+    /* ========== TOAST ========== */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      z-index: 3000;
+      animation: fadeInUp 0.3s ease;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+    }
+
+    .toast.success { background: var(--gold-primary); color: #1a1205; }
+    .toast.error { background: #a33; color: white; }
+    .toast.info { background: var(--gold-dark); color: white; }
+  </style>
+</head>
+<body>
+
+<audio id="audioLuz" loop preload="auto" style="display: none;"><source src="Velvet_Tide.mp3" type="audio/mpeg"></audio>
+<audio id="audioAbismo" loop preload="auto" style="display: none;"><source src="Under_the_Bark.mp3" type="audio/mpeg"></audio>
+
+<div id="preloader"><div class="loader-circle"></div><p style="margin-top: 20px; font-family: 'Cinzel'; color: var(--gold-primary);">Despertando o Reino...</p></div>
+<video id="bgVideo" loop muted playsinline preload="auto"><source src="0418.mp4" type="video/mp4"></video>
+<canvas id="bgCanvas"></canvas>
+
+<div class="overlay" id="overlay"></div>
+<div class="sidebar-menu" id="sidebarMenu">
+  <a class="nav-link-side" data-page="hub"><i class="fas fa-home"></i> HUB</a>
+  <a class="nav-link-side" data-page="shop"><i class="fas fa-store"></i> LOJA VIP</a>
+  <a class="nav-link-side" data-page="lore"><i class="fas fa-book"></i> LORE</a>
+  <a class="nav-link-side" data-page="deities"><i class="fas fa-pray"></i> DEUSES</a>
+  <a class="nav-link-side" data-page="districts"><i class="fas fa-city"></i> DISTRITOS</a>
+  <div class="cart-icon-side" id="cartIconSide">
+    <i class="fas fa-shopping-cart"></i> Carrinho <span class="cart-count" id="cartCountSide">0</span>
+  </div>
+</div>
+<button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+
+<header class="header">
+  <div class="header-content">
+    <div class="logo-area">
+      <img src="souls of god logo.png" alt="sgStudios" class="logo-img">
+      <div class="logo-text">
+        <h1 id="siteTitle">REINO DE DUX</h1>
+        <p id="siteSubtitle">Entre na Lenda - Souls of Gods</p>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link active" data-page="hub">HUB</a>
+      <a class="nav-link" data-page="shop">LOJA VIP</a>
+      <a class="nav-link" data-page="lore">LORE</a>
+      <a class="nav-link" data-page="deities">DEUSES</a>
+      <a class="nav-link" data-page="districts">DISTRITOS</a>
+      <div class="cart-icon" id="cartIcon"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main-container" id="mainContainer"></main>
+<footer class="footer"><p>© 2026 sgStudios - Criação de Dux - Todos os direitos reservados</p><p style="font-size: 0.8rem;">Entre a Luz e o Abismo - escolha seu destino</p></footer>
+
+<button class="mode-toggle" id="modeToggle"><i class="fas fa-sun"></i></button>
+<button class="audio-toggle" id="audioToggle"><i class="fas fa-music"></i></button>
+<div class="modal" id="modal"><div class="modal-content" id="modalContent"></div></div>
+
+<script>
+//  PACOTES VIP DUALIDADE 
+const packagesLux = [
+  { id: 'bronze', name: 'Vigia das Ruínas', tier: 'Bronze', price: 19.90, perks: ['Rank Bronze', 'Tag especial [Vigia]', 'Acesso ao Templo das Ruínas', 'Kit inicial 5 itens'], icon: 'fa-shield-alt', side: 'lux' },
+  { id: 'silver', name: 'Guardião de Marjorie', tier: 'Prata', price: 39.90, perks: ['Rank Prata', 'Tag [Guardião]', '+10% de experiência', 'Kit semanal', 'Acesso à Floresta Sagrada'], icon: 'fa-leaf', side: 'lux' },
+  { id: 'gold', name: 'Arauto de Dux', tier: 'Ouro', price: 69.90, perks: ['Rank Ouro', 'Tag [Arauto]', '+20% de experiência', 'Eventos exclusivos', 'Aura dourada'], icon: 'fa-crown', side: 'lux' },
+  { id: 'lendario', name: 'Seraph Escolhido', tier: 'Lendário', price: 129.90, perks: ['Rank Lendário', 'Tag [Escolhido]', '+30% de experiência', 'Acesso às Câmaras de Dux', 'Montaria celestial', 'Comando /lux'], icon: 'fa-angel', side: 'lux' }
+];
+
+const packagesNox = [
+  { id: 'sculk1', name: 'Sussurrador', tier: 'Sombrio', price: 19.90, perks: ['Rank Sombrio', 'Tag [Sussurrador]', 'Aura Sculk fraca', 'Resistência à escuridão'], icon: 'fa-skull', side: 'nox' },
+  { id: 'sculk2', name: 'Devorador de Almas', tier: 'Abissal', price: 39.90, perks: ['Rank Abissal', 'Tag [Devorador]', 'Aura Sculk média', '+10% de dano', 'Comando /sculk'], icon: 'fa-dragon', side: 'nox' },
+  { id: 'sculk3', name: 'Avatar do Abismo', tier: 'Vazio', price: 69.90, perks: ['Rank Vazio', 'Tag [Avatar]', 'Aura Sculk avançada', '+20% de dano', 'Acesso às Ruínas Proibidas'], icon: 'fa-moon', side: 'nox' },
+  { id: 'sculk4', name: 'Abismo Eterno', tier: 'Primordial', price: 149.90, perks: ['Rank Primordial', 'Tag [Eterno]', '+35% de dano', 'Montagem corrompida', 'Comando /abyss', 'Forma sombria'], icon: 'fa-infinity', side: 'nox' }
+];
+
+let cart = [];
+let currentPage = 'hub';
+let audioPlaying = true;
+let currentMode = 'lux';
+let mainContainer, modal, modalContent, cartCountSpan, cartCountSide, audioToggleBtn, modeToggleBtn, canvas, ctx, particles = [];
+let audioLuz, audioAbismo;
+
+// FUNÇÕES AUXILIARES
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function closeModal() { if (modal) modal.classList.remove('active'); }
+function openModal() { if (modal) modal.classList.add('active'); }
+
+function updateCartCount() { 
+  if (cartCountSpan) cartCountSpan.textContent = cart.length;
+  if (cartCountSide) cartCountSide.textContent = cart.length;
+}
+
+function updateCartDisplay() {
+  const container = document.getElementById('cartItemsList');
+  const totalContainer = document.getElementById('cartTotalDisplay');
+  if (container) {
+    if (cart.length === 0) container.innerHTML = '<p style="color: var(--text-muted);">Seu carrinho está vazio</p>';
+    else container.innerHTML = cart.map((item, idx) => `<div class="cart-item"><span>${item.name}</span><span>R$ ${item.price.toFixed(2)} <i class="fas fa-trash" style="cursor:pointer; margin-left:0.5rem;" onclick="window.removeFromCart(${idx})"></i></span></div>`).join('');
+  }
+  if (totalContainer) {
+    const total = cart.reduce((sum, i) => sum + i.price, 0);
+    if (cart.length > 0) totalContainer.innerHTML = `<strong>Total: R$ ${total.toFixed(2)}</strong>`;
+    else totalContainer.innerHTML = '';
+  }
+}
+
+function getCurrentPackages() { return currentMode === 'lux' ? packagesLux : packagesNox; }
+
+window.addToCart = function(packageId) {
+  const pkg = getCurrentPackages().find(p => p.id === packageId);
+  if (pkg) { cart.push(pkg); updateCartCount(); updateCartDisplay(); showToast(`${pkg.name} adicionado ao carrinho!`, 'success'); }
+};
+
+window.removeFromCart = function(index) { cart.splice(index, 1); updateCartCount(); updateCartDisplay(); };
+window.buyNow = function(packageId) { const pkg = getCurrentPackages().find(p => p.id === packageId); if (pkg) { cart = [pkg]; updateCartCount(); updateCartDisplay(); openCheckout(); } };
+
+function openCheckout() {
+  if (cart.length === 0) { showToast('Carrinho vazio!', 'error'); return; }
+  const total = cart.reduce((s, i) => s + i.price, 0);
+  modalContent.innerHTML = `<h3><i class="fas fa-shopping-cart"></i> Finalizar Compra</h3><div style="margin:1rem 0;">${cart.map(i => `<p>${i.name} - R$ ${i.price.toFixed(2)}</p>`).join('')}<p><strong>Total: R$ ${total.toFixed(2)}</strong></p></div>
+    <div class="form-group"><label>Nickname *</label><input type="text" id="checkoutNick" placeholder="Seu nickname" required></div>
+    <div class="form-group"><label>Email *</label><input type="email" id="checkoutEmail" placeholder="seu@email.com" required></div>
+    <div class="form-group"><label>Pagamento</label><select id="checkoutPayment"><option value="pix">PIX</option><option value="card">Cartão</option><option value="boleto">Boleto</option></select></div>
+    <div class="btn-group"><button class="btn btn-primary" onclick="window.processPayment()">Confirmar</button><button class="btn btn-secondary" onclick="window.closeModal()">Cancelar</button></div>`;
+  openModal();
+}
+
+window.processPayment = function() {
+  const nick = document.getElementById('checkoutNick')?.value;
+  const email = document.getElementById('checkoutEmail')?.value;
+  if (!nick || !email) { showToast('Preencha todos os campos!', 'error'); return; }
+  cart = []; updateCartCount(); updateCartDisplay(); closeModal(); showToast('Compra simulada com sucesso!', 'success');
+};
+
+// RENDERIZAÇÃO 
+function renderVIPCards() {
+  const container = document.getElementById('vipCards');
+  if (!container) return;
+  const packages = getCurrentPackages();
+  container.innerHTML = packages.map(pkg => `<div class="vip-card"><i class="fas ${pkg.icon}" style="font-size:2rem;color:var(--gold-primary);"></i><h3 class="vip-title">${pkg.name}</h3><div class="vip-price">R$ ${pkg.price.toFixed(2)} <small>/ permanente</small></div><ul class="vip-perks">${pkg.perks.map(perk => `<li><i class="fas fa-check-circle"></i> ${perk}</li>`).join('')}</ul><div class="card-buttons"><button class="btn btn-primary btn-sm" onclick="window.addToCart('${pkg.id}')"><i class="fas fa-cart-plus"></i> Carrinho</button><button class="btn btn-secondary btn-sm" onclick="window.buyNow('${pkg.id}')"><i class="fas fa-bolt"></i> Comprar</button></div></div>`).join('');
+}
+
+function renderHub() {
+  const isLux = currentMode === 'lux';
+  mainContainer.innerHTML = `<div class="hub-section"><div class="hub-card"><h2 class="${!isLux ? 'nox-distort' : ''}">${isLux ? 'REINO DE DUX' : 'INFESTAÇÃO SCULK'}</h2><p class="subtitle ${!isLux ? 'nox-distort' : ''}">${isLux ? '"No início, antes do tempo respirar, havia apenas Dux e Abismo..."' : '"O Vazio se espalha. O silêncio consome tudo."'}</p><p style="margin-bottom:2rem;line-height:1.6;">${isLux ? 'Entre na lenda épica onde criação e destruição se enfrentam. Escolha seu lado, vista sua armadura e torne-se parte desta história imortal.' : 'O Abismo desperta. O Sculk corrompe. A única escolha é aceitar o vazio ou ser consumido por ele.'}</p><div class="btn-group"><button class="btn btn-primary" onclick="window.changePage(\'shop\')"><i class="fas fa-store"></i> ${isLux ? 'Entrar na Loja' : 'Abraçar o Vazio'}</button><button class="btn btn-secondary" onclick="window.changePage(\'lore\')"><i class="fas fa-book"></i> ${isLux ? 'Conhecer a Lore' : 'Ler a Profecia'}</button></div></div></div>`;
+}
+
+function renderShop() {
+  mainContainer.innerHTML = `<div class="shop-grid"><div><h2 class="${currentMode === 'nox' ? 'nox-distort' : ''}"><i class="fas fa-crown"></i> ${currentMode === 'lux' ? 'Pacotes da Luz' : 'Pacotes do Abismo'}</h2><div class="vip-cards" id="vipCards"></div><div style="margin-top:2rem;padding:1rem;background:rgba(0,0,0,0.3);border-radius:15px;"><h3><i class="fas fa-info-circle"></i> Como funciona?</h3><p style="color:var(--text-muted);">1. Escolha seu pacote<br>2. Adicione ao carrinho<br>3. Informe nickname e email<br>4. Escolha o pagamento<br>5. Após confirmação, o rank será aplicado!</p></div></div><div class="sidebar"><div class="sidebar-widget"><h3><i class="fas fa-shopping-cart"></i> Seu Carrinho</h3><div id="cartItemsList" class="cart-items"></div><div id="cartTotalDisplay" class="cart-total"></div><button class="btn btn-primary btn-sm" style="width:100%;margin-top:1rem;" onclick="window.openCheckout()">Finalizar</button></div><div class="sidebar-widget"><h3><i class="fas fa-pray"></i> Deuses do Reino</h3><div class="deity-list" id="deityList"></div></div></div></div>`;
+  renderVIPCards();
+  renderDeityList();
+  updateCartDisplay();
+}
+
+function renderDeityList() {
+  const deities = ['Dux', 'Abismo', 'Marjorie', 'Elya', 'Felix', 'Abbadon', 'Kaelun'];
+  const container = document.getElementById('deityList');
+  if (container) container.innerHTML = deities.map(d => `<span class="deity-tag" onclick="window.showDeityInfo('${d}')">${d}</span>`).join('');
+}
+
+window.showDeityInfo = function(name) {
+  const info = { Dux:'O Criador - Senhor da luz, criação e ordem.', Abismo:'O Vazio - Força primordial da destruição. Criador do Sculk.', Marjorie:'Mãe Natureza - Guardiã de Floralis.', Elya:'Guia das Almas - Senhora de Ânima.', Felix:'O Sortudo - Deus do entretenimento e da sorte.', Abbadon:'O Juiz - Deus da guerra justa.', Kaelun:'O Caído - Mestre do arcano, corrompido.' };
+  showToast(`${name}: ${info[name] || 'Divindade do Reino'}`, 'info');
+};
+
+function renderLore() {
+  mainContainer.innerHTML = `<div class="lore-container"><h2 class="${currentMode === 'nox' ? 'nox-distort' : ''}" style="text-align:center;margin-bottom:2rem;">📜 ${currentMode === 'lux' ? 'A Lenda do Reino de Dux' : 'O Cântico do Abismo'}</h2>
+    <div class="lore-chapter"><h3><i class="fas fa-sun"></i> O Princípio</h3><p>No início, antes do tempo respirar e antes que o espaço tivesse forma, havia apenas dois seres vagando sozinhos: Dux e Abismo. Ninguém sabe de onde vieram, nem o que os moldou. Dizem que surgiram juntos, como duas notas opostas de uma mesma melodia eterna: Dux, a criação; Abismo, a destruição. Onde Dux via beleza, Abismo via limite. Onde Dux via criação, Abismo via ruptura. Ainda assim, coexistiam, tecendo a teia do que viria a ser o Universo.</p></div>
+    <div class="lore-chapter"><h3><i class="fas fa-skull"></i> A Queda de Kaelun</h3><p>Dux havia banido o Abismo de seu Reino há séculos. Certa vez, fadas de Marjorie sobrevoaram os Mares de Kaelun e avistaram algo estranho. Marjorie foi procurar por Kaelun, mas ele não estava em lugar algum. Em seus aposentos, havia apenas sculk e uma mensagem do Abismo.</p><div class="dialogue">"A magia sempre será superior a tudo." - Kaelun</div></div>
+    <div class="lore-chapter"><h3><i class="fas fa-balance-scale"></i> O Conflito Eterno</h3><p>Abismo, ao ver a criação de Dux se multiplicar, sentiu que o equilíbrio se partira. Jurou destruir tudo e moldar um novo universo aos seus ideais. Assim nasceu o Sculk, a personificação do vazio, consumindo tudo que tocava. Dux, chorando estrelas, reuniu seus deuses e criou Seraph, uma deusa para viajar no tempo e reunir guerreiros dignos de enfrentar o que estava por vir.</p></div></div>`;
+}
+
+function renderDeities() {
+  const fullDeities = [
+    { name:'Dux', title:'O Criador', domain:'Criação, Luz, Ordem', desc:'Senhor supremo do reino.', icon:'fa-sun' },
+    { name:'Abismo', title:'O Vazio', domain:'Destruição, Escuridão, Caos', desc:'Força primordial que busca consumir toda a criação.', icon:'fa-moon' },
+    { name:'Marjorie', title:'Mãe Natureza', domain:'Vida, Florestas', desc:'Protetora de Floralis.', icon:'fa-leaf' },
+    { name:'Elya', title:'Guia das Almas', domain:'Emoções, Almas', desc:'Senhora de Ânima.', icon:'fa-water' },
+    { name:'Felix', title:'O Sortudo', domain:'Sorte, Entretenimento', desc:'Senhor de La Mirage.', icon:'fa-dice-d6' },
+    { name:'Abbadon', title:'O Lutador', domain:'Guerra, Justiça', desc:'Deus da guerra justa.', icon:'fa-shield-haltered' },
+    { name:'Kaelun', title:'O Caído', domain:'Arcano, Conhecimento', desc:'Guardião corrompido de Nerith.', icon:'fa-hat-wizard' }
+  ];
+  mainContainer.innerHTML = `<div class="lore-container"><h2 class="${currentMode === 'nox' ? 'nox-distort' : ''}" style="text-align:center;margin-bottom:2rem;">⭐ O Panteão de Dux</h2><div id="fullDeityList"></div></div>`;
+  const container = document.getElementById('fullDeityList');
+  if(container) container.innerHTML = fullDeities.map(d => `<div class="lore-chapter"><h3><i class="fas ${d.icon}"></i> ${d.name} - ${d.title}</h3><p><strong>Domínio:</strong> ${d.domain}</p><p>${d.desc}</p></div>`).join('');
+}
+
+function renderDistricts() {
+  const districts = [
+    { name:'Floralis', desc:'Jardim sagrado de Marjorie. Um paraíso de flores e seres encantados, onde a vida pulsa em cada pétala. Criado por Dux e presenteado à sua filha, tornou-se um refúgio de beleza e harmonia.', icon:'fa-seedling', rules:'Respeito à vida, silêncio e harmonia, proibição do fogo cruel, lei do perfume, sopro do pacto antigo, memória das flores.', class:'district-floralis' },
+    { name:'Nerith', desc:'Refúgio de Kaelun. Um vasto laboratório arcano nas profundezas abissais, belo e aterrorizante, onde o conhecimento é a única moeda e a magia flui como sangue.', icon:'fa-brain', rules:'Busca pelo conhecimento, segredos intocáveis, pacto arcano, memória arcana, o véu das ilusões, ascensão do arcano, reverência ao abismo.', class:'district-nerith' },
+    { name:'Ânima', desc:'Domínio de Elya. Um limiar instável entre memórias e emoções, onde as almas buscam redenção. As paisagens se transformam conforme os sentimentos de quem ali está.', icon:'fa-heart', rules:'Lei da emoção verdadeira, proibição do esquecimento forçado, direito ao conforto, eco do passado, guia de Elya, juramento do destino, memória das almas.', class:'district-anima' },
+    { name:'La Mirage', desc:'Reino de Felix. Um distrito vibrante de cassinos, teatros e música, onde a sorte é a verdadeira rainha. As luzes nunca se apagam e os sons nunca morrem.', icon:'fa-dice', rules:'Lei do espetáculo, código da aposta justa, máscara da liberdade, voz dos artistas, proibição da mão fechada, silêncio do perdedor, juramento dos donos de casa, o preço nunca esquecido.', class:'district-lamirage' },
+    { name:'Alexandria', desc:'Domínio de Abismo. Um distrito em ruínas, tomado pelo sculk, selado por uma barreira ancestral. Construções góticas japonesas cobertas pelo vazio, onde sussurros ecoam entre as sombras.', icon:'fa-skull', rules:'Distrito abandonado - aguardando liberação. Quando for liberado, seguirá as ordens de Dux.', class:'district-alexandria' }
+  ];
+  mainContainer.innerHTML = `<div class="lore-container"><h2 class="${currentMode === 'nox' ? 'nox-distort' : ''}" style="text-align:center;margin-bottom:2rem;">🏛️ Os Distritos do Reino</h2><div id="districtsList"></div></div>`;
+  const container = document.getElementById('districtsList');
+  if(container) container.innerHTML = districts.map(d => `<div class="district-card ${d.class}"><h3><i class="fas ${d.icon}"></i> ${d.name}</h3><p>${d.desc}</p><p style="margin-top:1rem;"><strong>📜 Regras Fundamentais:</strong> ${d.rules}</p></div>`).join('');
+}
+
+// NAVEGAÇÃO
+window.changePage = function(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-link, .nav-link-side').forEach(l => { 
+    const p = l.getAttribute('data-page'); 
+    if(p === page) l.classList.add('active'); 
+    else l.classList.remove('active'); 
+  });
+  if(page === 'hub') renderHub();
+  else if(page === 'shop') renderShop();
+  else if(page === 'lore') renderLore();
+  else if(page === 'deities') renderDeities();
+  else if(page === 'districts') renderDistricts();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('sidebarMenu')?.classList.remove('open');
+  document.getElementById('overlay')?.classList.remove('active');
+};
+
+// MODO (LUX / NOX) COM EFEITO GLITCH 
+window.toggleMode = function() {
+  const body = document.body;
+  const video = document.getElementById('bgVideo');
+  const modeIcon = modeToggleBtn.querySelector('i');
+  
+  // Aplica efeito glitch
+  body.classList.add('glitch-active');
+  setTimeout(() => body.classList.remove('glitch-active'), 400);
+  
+  body.classList.toggle('nox-mode');
+  currentMode = body.classList.contains('nox-mode') ? 'nox' : 'lux';
+  const isNox = currentMode === 'nox';
+  
+  document.getElementById('siteTitle').innerText = isNox ? "INFESTAÇÃO SCULK" : "REINO DE DUX";
+  document.getElementById('siteSubtitle').innerText = isNox ? "O Vazio se espalha - Abismo te observa" : "Entre na Lenda - Souls of Gods";
+  modeIcon.className = isNox ? 'fas fa-moon' : 'fas fa-sun';
+  
+  if(video) { if(isNox) { video.loop=true; video.play().catch(e=>{}); } else video.pause(); }
+  if(audioLuz && audioAbismo) {
+    if(isNox) { audioLuz.pause(); if(audioPlaying) audioAbismo.play().catch(e=>{}); }
+    else { audioAbismo.pause(); if(audioPlaying) audioLuz.play().catch(e=>{}); }
+  }
+  
+  // Recarrega a página atual com o novo modo
+  if(currentPage === 'shop') renderShop();
+  else if(currentPage === 'hub') renderHub();
+  else if(currentPage === 'lore') renderLore();
+  else if(currentPage === 'deities') renderDeities();
+  else if(currentPage === 'districts') renderDistricts();
+  
+  initParticles();
+  showToast(isNox ? 'O Abismo te observa... O Sculk se espalha.' : 'A Luz de Dux ilumina seu caminho.', 'info');
+};
+
+// ÁUDIO
+function toggleAudio() {
+  audioPlaying = !audioPlaying;
+  const isNox = document.body.classList.contains('nox-mode');
+  if(audioPlaying) {
+    if(isNox && audioAbismo) audioAbismo.play().catch(()=>{});
+    else if(!isNox && audioLuz) audioLuz.play().catch(()=>{});
+    audioToggleBtn.querySelector('i').className = 'fas fa-volume-up';
+    showToast('Música ativada', 'success');
+  } else {
+    if(audioLuz) audioLuz.pause();
+    if(audioAbismo) audioAbismo.pause();
+    audioToggleBtn.querySelector('i').className = 'fas fa-music';
+    showToast('Música pausada', 'info');
+  }
+}
+
+// PARTÍCULAS 
+function initParticles() {
+  canvas = document.getElementById('bgCanvas');
+  if(!canvas) return;
+  ctx = canvas.getContext('2d');
+  const isNox = document.body.classList.contains('nox-mode');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  particles = [];
+  const particleCount = window.innerWidth < 768 ? 60 : 120;
+  for(let i=0;i<particleCount;i++) particles.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, radius:Math.random()*2+0.5, speedY:Math.random()*0.15+0.03, speedX:(Math.random()-0.5)*0.08, color:isNox?`rgba(0, 251, 255, ${Math.random()*0.5+0.2})`:`rgba(230, 184, 78, ${Math.random()*0.4+0.1})` });
+}
+
+function animateParticles() {
+  if(!ctx||!canvas) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => { p.x+=p.speedX; p.y+=p.speedY; if(p.x>canvas.width) p.x=0; if(p.x<0) p.x=canvas.width; if(p.y>canvas.height) p.y=0; if(p.y<0) p.y=canvas.height; ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill(); });
+  requestAnimationFrame(animateParticles);
+}
+
+// INICIALIZAÇÃO
+document.addEventListener('DOMContentLoaded', () => {
+  mainContainer = document.getElementById('mainContainer');
+  modal = document.getElementById('modal'); modalContent = document.getElementById('modalContent');
+  cartCountSpan = document.getElementById('cartCount');
+  cartCountSide = document.getElementById('cartCountSide');
+  audioToggleBtn = document.getElementById('audioToggle');
+  modeToggleBtn = document.getElementById('modeToggle');
+  audioLuz = document.getElementById('audioLuz'); audioAbismo = document.getElementById('audioAbismo');
+  if(audioLuz) audioLuz.volume = 0.25; if(audioAbismo) audioAbismo.volume = 0.25;
+  
+  initParticles(); 
+  animateParticles();
+  
+  window.addEventListener('resize', () => { if(canvas) { canvas.width = window.innerWidth; canvas.height = window.innerHeight; initParticles(); } });
+  
+  document.querySelectorAll('.nav-link, .nav-link-side').forEach(l => l.addEventListener('click', (e) => { e.preventDefault(); window.changePage(l.getAttribute('data-page')); }));
+  
+  document.getElementById('cartIcon')?.addEventListener('click', () => { if(currentPage !== 'shop') window.changePage('shop'); else openCheckout(); });
+  document.getElementById('cartIconSide')?.addEventListener('click', () => { if(currentPage !== 'shop') window.changePage('shop'); else openCheckout(); });
+  
+  audioToggleBtn?.addEventListener('click', toggleAudio);
+  modeToggleBtn?.addEventListener('click', window.toggleMode);
+  if(modal) modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebarMenu = document.getElementById('sidebarMenu');
+  const overlay = document.getElementById('overlay');
+  menuToggle?.addEventListener('click', () => { sidebarMenu.classList.toggle('open'); overlay.classList.toggle('active'); });
+  overlay?.addEventListener('click', () => { sidebarMenu.classList.remove('open'); overlay.classList.remove('active'); });
+  
+  window.changePage('hub');
+  
+  // Inicia áudio após primeira interação
+  document.body.addEventListener('click', () => { 
+    if(audioPlaying) { 
+      const isNox = document.body.classList.contains('nox-mode'); 
+      if(isNox && audioAbismo) audioAbismo.play().catch(()=>{}); 
+      else if(!isNox && audioLuz) audioLuz.play().catch(()=>{}); 
+    } 
+  }, { once: true });
+  
+  const loader = document.getElementById('preloader'); 
+  if(loader) { loader.style.opacity='0'; setTimeout(()=>loader.remove(),500); }
+});
+
+window.closeModal = closeModal; 
+window.openCheckout = openCheckout; 
+window.processPayment = processPayment;
+</script>
+</body>
+</html>
