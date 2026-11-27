@@ -151,7 +151,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* FUNDO  */
     #bgVideo {
       position: fixed;
       top: 0;
@@ -160,9 +159,15 @@
       height: 100%;
       object-fit: cover;
       z-index: -2;
-      opacity: 0.55;
-      transition: opacity 1s ease;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease, visibility 1s ease;
       pointer-events: none;
+    }
+
+    body.nox-mode #bgVideo {
+      opacity: 0.55;
+      visibility: visible;
     }
 
     #bgCanvas {
@@ -411,7 +416,6 @@
       justify-content: center;
       min-height: 80vh;
     }
-video
     .hub-card {
       text-align: center;
       max-width: 800px;
@@ -897,7 +901,7 @@ video
 <audio id="audioAbismo" loop preload="auto" style="display: none;"><source src="Under_the_Bark.mp3" type="audio/mpeg"></audio>
 
 <div id="preloader"><div class="loader-circle"></div><p style="margin-top: 20px; font-family: 'Cinzel'; color: var(--gold-primary);">Despertando o Reino...</p></div>
-<video id="bgVideo" src="0418.mp4" autoplay loop muted playsinline preload="auto"></video>
+<video id="bgVideo" src="0418.mp4" loop muted playsinline preload="metadata"></video>
 <canvas id="bgCanvas"></canvas>
 
 <div class="overlay" id="overlay"></div>
@@ -1107,40 +1111,55 @@ window.changePage = function(page) {
 };
 
 // MODO (LUX / NOX) COM EFEITO GLITCH 
+function updateBackgroundVideo() {
+  const bgVideo = document.getElementById('bgVideo');
+
+  if (!bgVideo) return;
+
+  const isNox = document.body.classList.contains('nox-mode');
+
+  if (isNox) {
+    bgVideo.play().catch(() => {});
+  } else {
+    bgVideo.pause();
+    bgVideo.currentTime = 0;
+  }
+}
+
 window.toggleMode = function() {
   const body = document.body;
-  const video = document.getElementById('bgVideo');
   const modeIcon = modeToggleBtn.querySelector('i');
-  
-  // Aplica efeito glitch
+
   body.classList.add('glitch-active');
   setTimeout(() => body.classList.remove('glitch-active'), 400);
-  
+
   body.classList.toggle('nox-mode');
   currentMode = body.classList.contains('nox-mode') ? 'nox' : 'lux';
+
   const isNox = currentMode === 'nox';
-  
+
   document.getElementById('siteTitle').innerText = isNox ? "INFESTAÇÃO SCULK" : "REINO DE DUX";
   document.getElementById('siteSubtitle').innerText = isNox ? "O Vazio se espalha - Abismo te observa" : "Entre na Lenda - Souls of Gods";
   modeIcon.className = isNox ? 'fas fa-moon' : 'fas fa-sun';
-  
-  if(video) {
-    video.loop = true;
-    video.muted = true;
-    video.play().catch(() => {});
+
+  updateBackgroundVideo();
+
+  if (audioLuz && audioAbismo) {
+    if (isNox) {
+      audioLuz.pause();
+      if (audioPlaying) audioAbismo.play().catch(() => {});
+    } else {
+      audioAbismo.pause();
+      if (audioPlaying) audioLuz.play().catch(() => {});
+    }
   }
-  if(audioLuz && audioAbismo) {
-    if(isNox) { audioLuz.pause(); if(audioPlaying) audioAbismo.play().catch(e=>{}); }
-    else { audioAbismo.pause(); if(audioPlaying) audioLuz.play().catch(e=>{}); }
-  }
-  
-  // Recarrega a página atual com o novo modo
-  if(currentPage === 'shop') renderShop();
-  else if(currentPage === 'hub') renderHub();
-  else if(currentPage === 'lore') renderLore();
-  else if(currentPage === 'deities') renderDeities();
-  else if(currentPage === 'districts') renderDistricts();
-  
+
+  if (currentPage === 'shop') renderShop();
+  else if (currentPage === 'hub') renderHub();
+  else if (currentPage === 'lore') renderLore();
+  else if (currentPage === 'deities') renderDeities();
+  else if (currentPage === 'districts') renderDistricts();
+
   initParticles();
   showToast(isNox ? 'O Abismo te observa... O Sculk se espalha.' : 'A Luz de Dux ilumina seu caminho.', 'info');
 };
@@ -1192,13 +1211,7 @@ document.addEventListener('DOMContentLoaded', () => {
   audioLuz = document.getElementById('audioLuz'); audioAbismo = document.getElementById('audioAbismo');
   if(audioLuz) audioLuz.volume = 0.25; if(audioAbismo) audioAbismo.volume = 0.25;
   
-  const bgVideo = document.getElementById('bgVideo');
-  if (bgVideo) {
-    bgVideo.loop = true;
-    bgVideo.muted = true;
-    bgVideo.playsInline = true;
-    bgVideo.play().catch(() => {});
-  }
+  updateBackgroundVideo();
 
   initParticles(); 
   animateParticles();
@@ -1224,16 +1237,12 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Inicia áudio após primeira interação
   document.body.addEventListener('click', () => {
-    const bgVideo = document.getElementById('bgVideo');
-    if (bgVideo) {
-      bgVideo.play().catch(() => {});
-    }
+    if (audioPlaying) {
+      const isNox = document.body.classList.contains('nox-mode');
 
-    if(audioPlaying) { 
-      const isNox = document.body.classList.contains('nox-mode'); 
-      if(isNox && audioAbismo) audioAbismo.play().catch(()=>{}); 
-      else if(!isNox && audioLuz) audioLuz.play().catch(()=>{}); 
-    } 
+      if (isNox && audioAbismo) audioAbismo.play().catch(() => {});
+      else if (!isNox && audioLuz) audioLuz.play().catch(() => {});
+    }
   }, { once: true });
   
   const loader = document.getElementById('preloader'); 
